@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>全方位健康檢測與營養建議</title>
+    <style>
+        :root {
+            --primary-color: #00695c; /* 改用更有質感的深綠色 */
+            --secondary-color: #4db6ac;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --accent-color: #d84315;
+        }
+        body {
+            font-family: "Microsoft JhengHei", "PingFang TC", Arial, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            color: #333;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+        }
+        .intro-box {
+            background: #e0f2f1;
+            border-left: 5px solid var(--primary-color);
+            padding: 15px;
+            margin-bottom: 25px;
+            border-radius: 4px;
+        }
+        
+        /* 網格佈局：模擬問卷的分類 */
+        .category-group {
+            margin-bottom: 30px;
+        }
+        .category-title {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: var(--primary-color);
+            border-bottom: 2px solid #eee;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+        }
+
+        .symptom-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .checkbox-item:hover {
+            border-color: var(--secondary-color);
+            background: #f0fdfc;
+            transform: translateY(-2px);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .checkbox-item.checked {
+            background-color: #e0f2f1;
+            border-color: var(--primary-color);
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        .checkbox-item input {
+            margin-right: 12px;
+            transform: scale(1.3);
+            accent-color: var(--primary-color);
+        }
+
+        .btn-submit {
+            display: block;
+            width: 100%;
+            max-width: 400px;
+            margin: 40px auto 0;
+            padding: 18px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.3em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0,105,92,0.3);
+        }
+        .btn-submit:hover {
+            background-color: #004d40;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,105,92,0.4);
+        }
+
+        /* 結果區域 */
+        #results {
+            margin-top: 40px;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .result-card {
+            background: #fff8e1;
+            border: 2px solid #ffe0b2;
+            border-radius: 12px;
+            padding: 25px;
+        }
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #ffd54f;
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+        }
+        .result-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255,255,255,0.7);
+            padding: 10px 15px;
+            border-radius: 8px;
+            border-bottom: 1px dashed #eecb88;
+        }
+        .priority-high {
+            color: #c62828;
+            font-weight: bold;
+        }
+        .priority-med {
+            color: #ef6c00;
+        }
+        .score-badge {
+            background: #fff;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            border: 1px solid #ddd;
+        }
+        .legend-table {
+            margin-top: 40px;
+            font-size: 0.8em;
+            color: #777;
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+        }
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            font-weight: bold;
+            color: var(--primary-color);
+            font-size: 1.1em;
+        }
+
+        @media (max-width: 600px) {
+            .container { padding: 15px; }
+            .symptom-grid { grid-template-columns: 1fr 1fr; }
+            .checkbox-item { font-size: 0.9em; padding: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>全方位健康檢測問卷</h1>
+    <div class="subtitle">檢視身體發出的警訊，了解自己營養缺失的狀況</div>
+    
+    <div class="intro-box">
+        <strong>📝 說明：</strong> 請勾選您近期身體經常出現的狀況。系統將自動計算這些症狀背後所對應的營養需求，並按優先順序排列建議。
+    </div>
+
+    <form id="healthForm">
+        <div id="formContent">
+            </div>
+
+        <button type="button" class="btn-submit" onclick="calculateResults()">📊 分析營養需求</button>
+    </form>
+
+    <div id="results">
+        <div class="result-card">
+            <div class="result-header">
+                <h2 style="margin:0; color:#e65100;">您的營養補充建議</h2>
+                <span style="font-size:0.9em; color:#666;">根據症狀關聯度排序</span>
+            </div>
+            <div id="resultContent" class="result-list"></div>
+        </div>
+    </div>
+
+    <div class="footer">
+        重視飲食及生活作息就是重視生命！
+    </div>
+
+    <div class="legend-table">
+        <p><strong>*代碼對照參考：</strong> P:高蛋白 | A:維生素A | B:B群 | C:維生素C | E:維生素E | Ca:鈣鎂 | DX:綜合營養 | 魚:魚油 | 卵:卵磷脂 | 纖:纖維 | 益:益生菌 | 酵:酵素 | O:好油 | W:好水 | Z:好睡眠</p>
+    </div>
+</div>
+
+<script>
+    // 1. 完整營養代碼對照表 (依照問卷底部表格)
+    const productMap = {
+        "P": "高蛋白/營養餐",
+        "A": "維生素 A",
+        "B": "維生素 B 群",
+        "C": "維生素 C",
+        "E": "維生素 E",
+        "Ca": "鈣鎂片 (Ca)",
+        "DX": "綜合營養片 (DX)",
+        "魚": "深海魚油",
+        "卵": "卵磷脂",
+        "纖": "膳食纖維",
+        "綠": "綠茶素",
+        "蒜": "大蒜片",
+        "葡": "葡萄糖胺",
+        "晶": "晶明錠 (葉黃素)",
+        "Q10": "輔酵素 Q10",
+        "紫": "紫錐花",
+        "管": "管花肉蓯蓉",
+        "水": "水美錠", // 備用
+        "美": "水美錠", // 對應代號 '美'
+        "月": "月見草",
+        "O": "好油 (Omega-3)",
+        "W": "好水",
+        "Z": "好睡眠/舒眠",
+        "酵": "消化酵素",
+        "益": "益生菌",
+        "鐵": "葉酸鐵"
+    };
+
+    // 2. 完整症狀資料庫 (共 60 項，分為 5 欄)
+    // 為了排版美觀，我將其分為五個群組，對應紙本的五直欄
+    const columnGroups = [
+        {
+            title: "第一區：消化與代謝基礎",
+            items: [
+                { name: "口乾舌燥", codes: ["A","B","C","E","Ca","W"] },
+                { name: "重口味", codes: ["P","A","B","C","Ca"] },
+                { name: "口氣重", codes: ["P","A","B","Ca","酵","益"] },
+                { name: "牙齦出血", codes: ["P","C","Ca"] },
+                { name: "胃口不好", codes: ["P","B","卵","酵"] },
+                { name: "時常打嗝", codes: ["P","B","Ca","O","酵"] },
+                { name: "消化不良、脹氣", codes: ["P","B","DX","酵"] },
+                { name: "肝炎", codes: ["P","A","B","C","E","DX","卵","Z"] },
+                { name: "脂肪肝", codes: ["P","B","C","E","DX","蒜","卵","W","Z"] },
+                { name: "易腹瀉", codes: ["P","A","卵","纖","益"] },
+                { name: "便秘、痔瘡", codes: ["P","Ca","卵","纖","O","W"] },
+                { name: "時常服藥", codes: ["P","B","C","酵","益"] }
+            ]
+        },
+        {
+            title: "第二區：循環與代謝異常",
+            items: [
+                { name: "血壓異常", codes: ["P","B","Ca","DX","Q10","魚","卵","纖","W","Z"] },
+                { name: "血脂異常", codes: ["P","DX","魚","卵","蒜","纖","W","Z"] },
+                { name: "膽固醇異常", codes: ["P","DX","魚","卵","蒜","纖","W","Z"] },
+                { name: "血糖異常", codes: ["P","B","C","Ca","DX","魚","纖","卵","W","Z"] },
+                { name: "貧血", codes: ["P","B","C","E","鐵","W","Z"] },
+                { name: "手腳冰冷", codes: ["P","E","魚","卵","O","鐵"] },
+                { name: "靜脈曲張", codes: ["P","C","E","Ca","W"] },
+                { name: "易瘀血", codes: ["P","C","E","Ca"] },
+                { name: "心悸、胸悶", codes: ["P","B","E","Ca","鐵","DX","Q10"] },
+                { name: "過重", codes: ["P","A","B","C","DX","纖","卵"] },
+                { name: "免疫異常", codes: ["P","A","B","C","Ca","DX","蒜","W","Z"] },
+                { name: "過敏性鼻炎", codes: ["P","A","B","C","E","纖","益","O"] }
+            ]
+        },
+        {
+            title: "第三區：婦科與泌尿系統",
+            items: [
+                { name: "耳鳴、暈眩", codes: ["P","B","Ca","魚","卵","管"] },
+                { name: "水腫", codes: ["P","B","C","DX"] },
+                { name: "頻尿、夜尿", codes: ["P","B","C","Ca","卵","W"] },
+                { name: "攝護腺問題", codes: ["P","A","C","DX","蒜","W"] },
+                { name: "白帶、搔癢", codes: ["P","A","B","C","E","益"] },
+                { name: "經期不順、疼痛", codes: ["P","B","Ca","月","魚"] },
+                { name: "懷孕", codes: ["P","E","Ca","DX","鐵","魚","卵"] },
+                { name: "肌瘤、囊腫", codes: ["P","B","C","E","Ca","DX","W"] },
+                { name: "生殖器疼痛", codes: ["P","A","C","E","益"] },
+                { name: "害喜", codes: ["P","B","Ca","卵"] },
+                { name: "不易受孕", codes: ["P","A","E","DX","卵","月","O"] },
+                { name: "更年期", codes: ["P","B","Ca","E","DX","月","魚","O"] }
+            ]
+        },
+        {
+            title: "第四區：皮膚與免疫力",
+            items: [
+                { name: "易打呵欠", codes: ["P","B","C","DX","鐵","W","Z"] },
+                { name: "易疲累", codes: ["P","B","DX","酵","卵","W","Z"] },
+                { name: "易生氣", codes: ["P","B","Ca","Z"] },
+                { name: "易抽筋", codes: ["P","B","Ca","W"] },
+                { name: "眼睛疲勞乾澀", codes: ["P","A","B","E","W","魚","晶"] },
+                { name: "乾眼症、白內障", codes: ["P","A","B","C","Ca","DX","E","晶"] },
+                { name: "易感冒、感染", codes: ["P","A","B","C","E","DX","益","紫","酵"] },
+                { name: "濕疹、異位性", codes: ["P","A","B","C","E","魚","月","益","O"] },
+                { name: "易掉髮、斷裂", codes: ["P","A","B","E","DX","卵","管"] },
+                { name: "頭皮屑", codes: ["A","B","E","卵","美","O"] },
+                { name: "皮膚粗糙、過敏", codes: ["P","A","B","C","E","魚","美","益","O"] },
+                { name: "青春痘、粉刺", codes: ["P","A","B","C","E","卵","益","W","Z"] }
+            ]
+        },
+        {
+            title: "第五區：神經與骨骼系統",
+            items: [
+                { name: "壓力熬夜", codes: ["P","B","C","DX","W","Z"] },
+                { name: "偏頭痛", codes: ["P","B","C","Ca","卵"] },
+                { name: "暈車、暈機", codes: ["P","B"] },
+                { name: "記憶力減退", codes: ["P","B","魚","卵","管"] },
+                { name: "關節痠痛", codes: ["P","B","C","Ca","魚","葡","O"] },
+                { name: "骨質疏鬆", codes: ["P","C","Ca"] },
+                { name: "睡眠障礙", codes: ["P","B","Ca","DX","益"] },
+                { name: "黑斑", codes: ["P","C","E","美","W"] },
+                { name: "指甲變形", codes: ["P","Ca","DX"] },
+                { name: "灰指(趾)甲", codes: ["P","B","DX","蒜","魚","酵"] },
+                { name: "富貴手", codes: ["P","A","B","DX","O","W"] },
+                { name: "腳跟乾裂", codes: ["P","A","B","E","DX","O"] }
+            ]
+        }
+    ];
+
+    // 初始化頁面
+    const formContent = document.getElementById('formContent');
+    
+    columnGroups.forEach((group, gIndex) => {
+        // 建立分區標題
+        const groupDiv = document.createElement('div');
+        groupDiv.className = 'category-group';
+        groupDiv.innerHTML = `<div class="category-title">${group.title}</div>`;
+        
+        // 建立網格
+        const gridDiv = document.createElement('div');
+        gridDiv.className = 'symptom-grid';
+
+        group.items.forEach((item, iIndex) => {
+            const uniqueId = `g${gIndex}_i${iIndex}`;
+            const div = document.createElement('div');
+            div.className = 'checkbox-item';
+            div.onclick = function(e) {
+                // 點擊整個區塊也能觸發 checkbox
+                if (e.target.type !== 'checkbox') {
+                    const checkbox = this.querySelector('input');
+                    checkbox.checked = !checkbox.checked;
+                    updateVisual(this, checkbox.checked);
+                }
+            };
+
+            div.innerHTML = `
+                <input type="checkbox" id="${uniqueId}" data-codes="${item.codes.join(',')}">
+                <label for="${uniqueId}" style="cursor:pointer">${item.name}</label>
+            `;
+            gridDiv.appendChild(div);
+        });
+
+        groupDiv.appendChild(gridDiv);
+        formContent.appendChild(groupDiv);
+    });
+
+    // 視覺效果更新 (Checkbox 樣式)
+    function updateVisual(element, isChecked) {
+        if (isChecked) {
+            element.classList.add('checked');
+        } else {
+            element.classList.remove('checked');
+        }
+    }
+
+    // 監聽 Checkbox 變化 (處理直接點擊 checkbox 的情況)
+    document.addEventListener('change', function(e) {
+        if (e.target.type === 'checkbox') {
+            const parent = e.target.closest('.checkbox-item');
+            updateVisual(parent, e.target.checked);
+        }
+    });
+
+    // 計算邏輯
+    function calculateResults() {
+        const checkboxes = document.querySelectorAll('input[type="checkbox"]:checked');
+        
+        if (checkboxes.length === 0) {
+            alert("請至少勾選一個症狀！");
+            return;
+        }
+
+        let scores = {};
+        let totalSymptoms = checkboxes.length;
+
+        // 遍歷所有勾選的症狀
+        checkboxes.forEach(chk => {
+            const codes = chk.dataset.codes.split(',');
+            codes.forEach(code => {
+                if (scores[code]) {
+                    scores[code]++;
+                } else {
+                    scores[code] = 1;
+                }
+            });
+        });
+
+        // 轉換為陣列並排序
+        let sortedResults = Object.keys(scores).map(code => {
+            return {
+                code: code,
+                score: scores[code],
+                name: productMap[code] || code
+            };
+        });
+
+        // 排序：分數高到低
+        sortedResults.sort((a, b) => b.score - a.score);
+
+        // 顯示結果
+        const resultContainer = document.getElementById('resultContent');
+        resultContainer.innerHTML = "";
+
+        sortedResults.forEach(item => {
+            // 根據分數給予不同顏色樣式
+            let priorityClass = "";
+            let priorityText = "建議補充";
+            
+            // 簡單的優先級邏輯：如果這個營養素在超過 30% 的勾選症狀中出現，標記為高需求
+            const ratio = item.score / totalSymptoms;
+            
+            if (item.score >= 3 || ratio > 0.3) {
+                priorityClass = "priority-high";
+                priorityText = "🔥 高度需求";
+            } else if (item.score >= 2) {
+                priorityClass = "priority-med";
+                priorityText = "⭐ 中度需求";
+            }
+
+            const div = document.createElement('div');
+            div.className = 'result-item';
+            div.innerHTML = `
+                <div>
+                    <strong style="font-size:1.1em;">${item.name}</strong>
+                    <span style="font-size:0.8em; color:#888;"> (${item.code})</span>
+                    <div style="font-size:0.8em; margin-top:2px;" class="${priorityClass}">${priorityText}</div>
+                </div>
+                <span class="score-badge">關聯強度: ${item.score}</span>
+            `;
+            resultContainer.appendChild(div);
+        });
+
+        const resultsDiv = document.getElementById('results');
+        resultsDiv.style.display = 'block';
+        
+        // 平滑滾動到結果
+        resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+</script>
+
+</body>
+</html>
